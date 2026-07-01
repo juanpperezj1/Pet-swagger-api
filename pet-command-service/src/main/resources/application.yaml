@@ -1,0 +1,56 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: pet-command-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+external:
+  petstore:
+    base-url: https://petstore.swagger.io/v2
+
+services:
+  audit-observability-service:
+    base-url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      petstoreService:
+        slidingWindowSize: 3
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 1
+        registerHealthIndicator: true
+        ignoreExceptions:
+          - com.scotiabank.middleware.petcommand.exception.PetNotFoundException
+
+  retry:
+    instances:
+      petstoreService:
+        maxAttempts: 3
+        waitDuration: 500ms
+        retryExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - com.scotiabank.middleware.petcommand.exception.ExternalApiException
+        ignoreExceptions:
+          - com.scotiabank.middleware.petcommand.exception.PetNotFoundException
+
+  timelimiter:
+    instances:
+      petstoreService:
+        timeoutDuration: 2s
