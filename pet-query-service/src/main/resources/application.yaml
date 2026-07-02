@@ -50,3 +50,7 @@ resilience4j:
     instances:
       petCommandService:
         timeoutDuration: 2s
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId}] [%X{transactionId}] %logger{36} - %msg%n"

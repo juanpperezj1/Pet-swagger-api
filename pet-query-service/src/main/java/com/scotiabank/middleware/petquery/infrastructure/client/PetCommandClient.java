@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import com.scotiabank.middleware.petquery.util.TraceHeaders;
 
 @Component
 @RequiredArgsConstructor
@@ -26,9 +27,10 @@ public class PetCommandClient {
     public PetResponse getPetById(Long petId) {
         try {
             return restClient.get()
-                    .uri(petCommandBaseUrl + "/internal/pets/{petId}", petId)
-                    .retrieve()
-                    .body(PetResponse.class);
+                            .uri(petCommandBaseUrl + "/internal/pets/{petId}", petId)
+                            .headers(TraceHeaders::addTraceHeaders)
+                            .retrieve()
+                            .body(PetResponse.class);
         } catch (HttpClientErrorException.NotFound exception) {
             throw new PetNotFoundException(petId);
         } catch (RestClientException exception) {

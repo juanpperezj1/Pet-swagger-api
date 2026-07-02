@@ -18,6 +18,7 @@ import java.util.UUID;
 public class PetCommandService {
 
     private final PetStoreClient petStoreClient;
+    
 
     public PetResponse getPetById(Long petId) {
         log.info("Getting pet information from external Petstore. petId={}", petId);
